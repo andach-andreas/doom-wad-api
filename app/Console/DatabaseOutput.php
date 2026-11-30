@@ -38,6 +38,17 @@ class DatabaseOutput extends Output
         $this->mirror = $stdout ? new StreamOutput($stdout, self::VERBOSITY_NORMAL, false) : null;
     }
 
+    /**
+     * Never go quieter than normal. Forge runs queue workers with --quiet, which
+     * Symfony stores in the SHELL_VERBOSITY env var; every Artisan::call() inside
+     * that worker then sets its output to quiet, silently dropping everything the
+     * command writes. This output exists only to record it, so ignore that.
+     */
+    public function setVerbosity(int $level): void
+    {
+        parent::setVerbosity(max($level, self::VERBOSITY_NORMAL));
+    }
+
     /** Write a line even after cancellation (used by the job to record the stop). */
     public function forceWriteln(string $message): void
     {
