@@ -53,6 +53,7 @@ class CommandRun extends Model
         'exit_code',
         'pid',
         'queue_job_id',
+        'worker',
         'output',
         'started_at',
         'finished_at',
@@ -109,5 +110,20 @@ class CommandRun extends Model
         }
 
         return $this->started_at->diffForHumans($this->finished_at ?? now(), true);
+    }
+
+    /**
+     * Identifies the code this PHP process is running: hostname plus the release
+     * folder (base_path() resolves Forge's "current" symlink to releases/<id>).
+     */
+    public static function codeIdentity(): string
+    {
+        return gethostname() . ' ' . basename(dirname(base_path())) . '/' . basename(base_path());
+    }
+
+    /** True when the worker that ran this isn't on the code the website is serving. */
+    public function workerIsStale(): bool
+    {
+        return $this->worker !== null && $this->worker !== self::codeIdentity();
     }
 }

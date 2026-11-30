@@ -45,6 +45,7 @@ class RunArtisanCommand implements ShouldQueue
             'started_at' => now(),
             'pid' => getmypid(),
             'queue_job_id' => $this->job?->getJobId(),
+            'worker' => CommandRun::codeIdentity(),
         ]);
 
         if (!$started) {
@@ -53,6 +54,7 @@ class RunArtisanCommand implements ShouldQueue
 
         $output = new DatabaseOutput($this->run);
         $output->writeln('Started ' . now()->toDateTimeString() . ' (pid ' . getmypid() . ', memory limit ' . ini_get('memory_limit') . ')');
+        $output->writeln('Worker: ' . CommandRun::codeIdentity());
         $output->flush();
 
         try {

@@ -165,6 +165,10 @@ class CommandRunController extends Controller
             'exit_code' => $run->exit_code,
             'duration' => $run->duration(),
             'output' => $run->output ?? '',
+            'output_bytes' => strlen($run->output ?? ''),
+            'saved_seconds_ago' => $run->updated_at ? (int) $run->updated_at->diffInSeconds(now(), true) : null,
+            'worker' => $run->worker,
+            'worker_is_stale' => $run->workerIsStale(),
         ]);
     }
 }
