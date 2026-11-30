@@ -4,47 +4,54 @@
 
 @section('content')
     <div class="container mx-auto p-4">
-        <x-andach-card title="Search" class="mb-4">
-            <form method="GET" action="{{ route('wad.index') }}" class="mb-6">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <x-andach-card class="mb-4">
+            <x-slot:header>Search</x-slot:header>
 
-                    <input type="text" name="filename" value="{{ request('filename') }}" placeholder="Filename"
-                           class="border rounded px-3 py-2 w-full" />
+            <x-slot:body>
+                <form method="GET" action="{{ route('wad.index') }}">
+                    {{-- Text searches: three across --}}
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input type="text" name="filename" value="{{ request('filename') }}" placeholder="Filename"
+                               class="border rounded px-3 py-2 w-full" />
 
-                    <input type="text" name="title" value="{{ request('title') }}" placeholder="Title"
-                           class="border rounded px-3 py-2 w-full" />
+                        <input type="text" name="title" value="{{ request('title') }}" placeholder="Title"
+                               class="border rounded px-3 py-2 w-full" />
 
-                    <input type="text" name="author" value="{{ request('author') }}" placeholder="Author"
-                           class="border rounded px-3 py-2 w-full" />
+                        <input type="text" name="author" value="{{ request('author') }}" placeholder="Author"
+                               class="border rounded px-3 py-2 w-full" />
+                    </div>
 
-                    <input type="number" name="maps_count_min" value="{{ request('maps_count_min') }}" placeholder="Min Maps"
-                           class="border rounded px-3 py-2 w-full" />
+                    {{-- Filters: two across, two rows --}}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <input type="number" name="maps_count_min" value="{{ request('maps_count_min') }}" placeholder="Min Maps"
+                               class="border rounded px-3 py-2 w-full" />
 
-                    <input type="number" name="maps_count_max" value="{{ request('maps_count_max') }}" placeholder="Max Maps"
-                           class="border rounded px-3 py-2 w-full" />
+                        <input type="number" name="maps_count_max" value="{{ request('maps_count_max') }}" placeholder="Max Maps"
+                               class="border rounded px-3 py-2 w-full" />
 
-                    <select name="complevel" class="border rounded px-3 py-2 w-full">
-                        <option value="">Any Complevel</option>
-                        @for ($i = 1; $i <= 21; $i++)
-                            <option value="{{ $i }}" {{ request('complevel') == $i ? 'selected' : '' }}>
-                                {{ $i }}
-                            </option>
-                        @endfor
-                    </select>
+                        <select name="complevel" class="border rounded px-3 py-2 w-full">
+                            <option value="">Any Complevel</option>
+                            @for ($i = 1; $i <= 21; $i++)
+                                <option value="{{ $i }}" {{ request('complevel') == $i ? 'selected' : '' }}>
+                                    {{ $i }}
+                                </option>
+                            @endfor
+                        </select>
 
-                    <select name="iwad" class="border rounded px-3 py-2 w-full">
-                        <option value="">Any IWAD</option>
-                        <option value="doom" {{ request('iwad') == 'doom' ? 'selected' : '' }}>Doom</option>
-                        <option value="doom2" {{ request('iwad') == 'doom2' ? 'selected' : '' }}>Doom 2</option>
-                    </select>
-                </div>
+                        <select name="iwad" class="border rounded px-3 py-2 w-full">
+                            <option value="">Any IWAD</option>
+                            <option value="doom" {{ request('iwad') == 'doom' ? 'selected' : '' }}>Doom</option>
+                            <option value="doom2" {{ request('iwad') == 'doom2' ? 'selected' : '' }}>Doom 2</option>
+                        </select>
+                    </div>
 
-                <div class="mt-4">
-                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
-                        Search
-                    </button>
-                </div>
-            </form>
+                    <div class="mt-4">
+                        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                            Search
+                        </button>
+                    </div>
+                </form>
+            </x-slot:body>
         </x-andach-card>
 
         <x-andach-table>
@@ -59,6 +66,7 @@
                     <th>Single Player</th>
                     <th>Co-Op</th>
                     <th>Deathmatch</th>
+                    <th>Files</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,6 +81,7 @@
                     <td>{{ $wad->single_player }}</td>
                     <td>{{ $wad->coop }}</td>
                     <td>{{ $wad->deathmatch }}</td>
+                    <td class="whitespace-nowrap">@include('wad._file-badges', ['wad' => $wad])</td>
                 </tr>
             @endforeach
             </tbody>

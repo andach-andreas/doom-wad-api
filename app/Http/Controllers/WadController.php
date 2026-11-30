@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Wad;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class WadController extends Controller
 {
@@ -49,6 +50,37 @@ class WadController extends Controller
         $wad = Wad::findOrFail($id);
 
         return view('wad.show', compact('wad'));
+    }
+
+    public function downloadWad($id)
+    {
+        $wad = Wad::findOrFail($id);
+        $path = $wad->wadFile();
+
+        if (!$path) {
+            return redirect()->route('wad.show', $wad->id)
+                ->with('error', 'The .wad file is not on the server. It has not been extracted, or was deleted to free space. Run wads:unzip to extract it.');
+        }
+
+        return Storage::disk('wads')->download($path, basename($path));
+    }
+
+    public function downloadZip($id)
+    {
+        $wad = Wad::findOrFail($id);
+        $path = $wad->zipFile();
+
+        if ($path) {
+            return Storage::disk('zips')->download($path, basename($path));
+        }
+
+        // Not stored locally: send them to the idgames mirror instead.
+        if ($url = $wad->mirrorZipUrl()) {
+            return redirect()->away($url);
+        }
+
+        return redirect()->route('wad.show', $wad->id)
+            ->with('error', 'Could not work out which idgames zip this WAD came from.');
     }
 
     public function updateDemos($id)

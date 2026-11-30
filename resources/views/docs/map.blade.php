@@ -3,14 +3,21 @@
 @section('title', 'API Docs - Map')
 
 @section('content')
-    <x-andach-card title="Map Requests">
+    <x-andach-card>
+        <x-slot:header>Map Requests</x-slot:header>
+
+        <x-slot:body>
         <p>This is a simple, unauthenticated GET api request. Full searching is not yet implemented. The correct syntax to get map data is:</p>
         <pre class="mt-4">GET https://doomwadsapi.andach.co.uk/api/v1/map/FILENAME/MAPID</pre>
         <p class="mt-4">FILENAME should be the filename of the string without any extensions, for example, "doom" or "doom2". It is not case-sensitive.</p>
         <p>MAPID should in the form ExMx or MAPxx depending on whether the map uses the Doom or Doom2 IWAD.</p>
+        </x-slot:body>
     </x-andach-card>
 
-    <x-andach-card title="Sample Output">
+    <x-andach-card>
+        <x-slot:header>Sample Output</x-slot:header>
+
+        <x-slot:body>
         <pre>
 {
     "status": "success",
@@ -52,5 +59,6 @@
     "comment": null
 },
         </pre>
+        </x-slot:body>
     </x-andach-card>
 @endsection

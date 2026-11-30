@@ -39,4 +39,31 @@ class Idgames
 
         return $directories;
     }
+
+    /**
+     * Work out which zip a path inside the wads disk was extracted from:
+     * "doom/0-9/10years/sub/x.wad" => ['doom/0-9/10years', 'doom/0-9/10years.zip'].
+     * Each zip extracts to a folder of the same name inside its idgames directory.
+     *
+     * @return array{0: string, 1: string}|null [extracted folder, zip path], or null if not under a known directory
+     */
+    public static function extractionSource(string $path): ?array
+    {
+        $path = trim(str_replace('\\', '/', $path), '/');
+        $best = null;
+
+        foreach (self::directories() as $dir) {
+            if (str_starts_with($path, $dir . '/') && strlen($dir) > strlen($best ?? '')) {
+                $best = $dir;
+            }
+        }
+
+        if ($best === null) {
+            return null;
+        }
+
+        $name = explode('/', substr($path, strlen($best) + 1))[0];
+
+        return ["{$best}/{$name}", "{$best}/{$name}.zip"];
+    }
 }

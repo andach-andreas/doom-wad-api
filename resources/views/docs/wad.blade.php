@@ -3,17 +3,28 @@
 @section('title', 'API Docs - Wad')
 
 @section('content')
-    <x-andach-card title="Map Requests">
+    <x-andach-card>
+        <x-slot:header>Map Requests</x-slot:header>
+
+        <x-slot:body>
         <p>This is a simple, unauthenticated GET api request. Full searching is not yet implemented. The correct syntax to get wad data is:</p>
         <pre class="mt-4">GET https://doomwadsapi.andach.co.uk/api/v1/wad/FILENAME</pre>
         <p class="mt-4">FILENAME should be the filename of the string without any extensions, for example, "doom" or "doom2". It is not case-sensitive.</p>
+        </x-slot:body>
     </x-andach-card>
 
-    <x-andach-card title="HTTP Statuses">
+    <x-andach-card>
+        <x-slot:header>HTTP Statuses</x-slot:header>
+
+        <x-slot:body>
         <p>HTTP status will be 200 for a successful output, 404 if the filename could not be found.</p>
+        </x-slot:body>
     </x-andach-card>
 
-    <x-andach-card title="Sample Output (Success)">
+    <x-andach-card>
+        <x-slot:header>Sample Output (Success)</x-slot:header>
+
+        <x-slot:body>
         <pre>
 {
     "status": "success",
@@ -70,14 +81,19 @@
     }
 }
         </pre>
+        </x-slot:body>
     </x-andach-card>
 
-    <x-andach-card title="Sample Output (Failure)">
+    <x-andach-card>
+        <x-slot:header>Sample Output (Failure)</x-slot:header>
+
+        <x-slot:body>
         <pre>
 {
     "status": "fail",
     "message": "WAD not found"
 }
         </pre>
+        </x-slot:body>
     </x-andach-card>
 @endsection

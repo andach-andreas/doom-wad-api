@@ -198,7 +198,8 @@ class AnalyseWads extends Command
      */
     protected function handleBadWad(string $filePath, string $fullPath, string $problem, string $logPrefix): ?string
     {
-        [$folder, $zipFile] = $this->extractionSource($filePath);
+        [$folder, $zipFile] = Idgames::extractionSource($filePath) ?? [dirname($filePath), null];
+        $zipFile = $zipFile && Storage::disk('zips')->exists($zipFile) ? $zipFile : null;
         $zipPath = $zipFile ? Storage::disk('zips')->path($zipFile) : null;
         $expected = $zipPath ? $this->zipEntrySize($zipPath, basename($filePath)) : null;
         $actual = @filesize($fullPath);
@@ -226,31 +227,6 @@ class AnalyseWads extends Command
         $this->tally('invalid wad');
 
         return null;
-    }
-
-    /**
-     * Map "doom/0-9/10years/sub/x.wad" to ["doom/0-9/10years", "doom/0-9/10years.zip"].
-     *
-     * @return array{0: string, 1: ?string}
-     */
-    protected function extractionSource(string $filePath): array
-    {
-        $best = null;
-
-        foreach (Idgames::directories() as $dir) {
-            if (str_starts_with($filePath, $dir . '/') && strlen($dir) > strlen($best ?? '')) {
-                $best = $dir;
-            }
-        }
-
-        if ($best === null) {
-            return [dirname($filePath), null];
-        }
-
-        $name = explode('/', substr($filePath, strlen($best) + 1))[0];
-        $zipFile = "{$best}/{$name}.zip";
-
-        return ["{$best}/{$name}", Storage::disk('zips')->exists($zipFile) ? $zipFile : null];
     }
 
     protected function zipEntrySize(string $zipPath, string $wadName): ?int

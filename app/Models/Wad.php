@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Idgames;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
@@ -70,6 +71,94 @@ class Wad extends Model
     public function maps()
     {
         return $this->hasMany(Map::class);
+    }
+
+    /** @var array{wad: ?string, zip: ?string, zipName: ?string}|null per-request cache of file lookups */
+    private ?array $files = null;
+
+    /**
+     * Path of the extracted .wad on the wads disk, or null if it isn't there
+     * (never extracted, or deleted to free space).
+     */
+    public function wadFile(): ?string
+    {
+        return $this->locateFiles()['wad'];
+    }
+
+    /** Path of the source zip on the zips disk, or null if it isn't on the server. */
+    public function zipFile(): ?string
+    {
+        return $this->locateFiles()['zip'];
+    }
+
+    /** The zip's path on idgames, e.g. "doom/0-9/10years.zip". */
+    public function zipName(): ?string
+    {
+        return $this->locateFiles()['zipName'];
+    }
+
+    /** Human-readable size of a file on a disk, e.g. "4.2 MB". */
+    public static function humanFileSize(string $disk, string $path): string
+    {
+        try {
+            $bytes = Storage::disk($disk)->size($path);
+        } catch (\Throwable) {
+            return '?';
+        }
+
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $i = 0;
+
+        while ($bytes >= 1024 && $i < count($units) - 1) {
+            $bytes /= 1024;
+            $i++;
+        }
+
+        return ($i === 0 ? $bytes : number_format($bytes, 1)) . ' ' . $units[$i];
+    }
+
+    public function mirrorZipUrl(): ?string
+    {
+        $zipName = $this->zipName();
+
+        return $zipName ? Idgames::MIRROR_URL . $zipName : null;
+    }
+
+    private function locateFiles(): array
+    {
+        if ($this->files !== null) {
+            return $this->files;
+        }
+
+        $dir = trim((string) $this->idgames_path, '/');
+        $name = (string) $this->filename_with_extension;
+        $wad = null;
+
+        if ($dir !== '' && $name !== '') {
+            $wads = Storage::disk('wads');
+
+            if ($wads->exists("{$dir}/{$name}")) {
+                $wad = "{$dir}/{$name}";
+            } else {
+                // filename_with_extension is stored lowercased, but old DOS zips
+                // usually extract as e.g. 10YEARS.WAD on a case-sensitive disk.
+                try {
+                    foreach ($wads->files($dir) as $file) {
+                        if (strcasecmp(basename($file), $name) === 0) {
+                            $wad = $file;
+                            break;
+                        }
+                    }
+                } catch (\Throwable) {
+                    // folder missing or unreadable: treat as not extracted
+                }
+            }
+        }
+
+        $zipName = $dir !== '' ? (Idgames::extractionSource("{$dir}/{$name}")[1] ?? null) : null;
+        $zip = $zipName && Storage::disk('zips')->exists($zipName) ? $zipName : null;
+
+        return $this->files = ['wad' => $wad, 'zip' => $zip, 'zipName' => $zipName];
     }
 
     public function getRelativePathAttribute(): string

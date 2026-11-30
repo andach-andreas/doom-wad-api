@@ -2,8 +2,13 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source "./vendor/andach/laravel-view-components/src/Components/*.php";
-@source "./vendor/andach/laravel-view-components/resources/views/**/*.blade.php";
+/* andach/laravel-view-components: most of its classes live in its config files. Paths are relative to this file. */
+@source '../../vendor/andach/laravel-view-components/src/Components/*.php';
+@source '../../vendor/andach/laravel-view-components/resources/views/**/*.blade.php';
+@source '../../vendor/andach/laravel-view-components/config/*.php';
+@source '../../config/view-components*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
