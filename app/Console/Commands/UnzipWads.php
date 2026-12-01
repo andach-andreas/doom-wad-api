@@ -184,7 +184,7 @@ class UnzipWads extends Command
         ));
 
         if ($wadCount === 0) {
-            $this->warnProgress("{$prefix} {$file} contains no .wad file; wads:analyse will ignore it.");
+            $this->warnProgress("{$prefix} {$file} contains no .wad file (e.g. a pk3 package): wads:analyse records the zip but does not analyse it.");
             $this->tally('no wad inside');
         }
 

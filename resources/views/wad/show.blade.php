@@ -54,7 +54,7 @@
                     <span class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold bg-green-100 text-green-800">extracted</span>
                     <span class="font-mono text-sm">{{ $wadFile }}</span>
                     <span class="text-sm">({{ \App\Models\Wad::humanFileSize('wads', $wadFile) }})</span>
-                    <a href="{{ route('wad.download.wad', $wad->id) }}" class="rounded bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
+                    <a href="{{ $wad->downloadUrl() }}" class="rounded bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
                         Download WAD
                     </a>
                 @else
@@ -69,7 +69,7 @@
                     <span class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold bg-green-100 text-green-800">on server</span>
                     <span class="font-mono text-sm">{{ $zipFile }}</span>
                     <span class="text-sm">({{ \App\Models\Wad::humanFileSize('zips', $zipFile) }})</span>
-                    <a href="{{ route('wad.download.zip', $wad->id) }}" class="rounded bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
+                    <a href="{{ $wad->zipDownloadUrl() }}" class="rounded bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">
                         Download ZIP
                     </a>
                 @elseif ($wad->mirrorZipUrl())

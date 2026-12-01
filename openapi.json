@@ -1,0 +1,649 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "Doom WAD API",
+        "version": "1.0.0",
+        "description": "Read-only API for idgames zips and the WADs inside them. Everything is addressed by its full idgames path. Files download from plain URLs: `\/download\/zips\/{zip path}` and `\/download\/wads\/{wad path}`. Human-readable guide: [\/endpoints](\/endpoints). Machine-readable spec: [\/docs\/api.json](\/docs\/api.json).",
+        "license": {
+            "name": "MIT",
+            "identifier": "MIT"
+        }
+    },
+    "servers": [
+        {
+            "url": "http:\/\/127.0.0.1:3666\/api"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Zips",
+            "description": "Idgames uploads: text file details, file list and the WADs inside."
+        },
+        {
+            "name": "WADs",
+            "description": "Individual WAD files with their maps and DSDA demos."
+        }
+    ],
+    "paths": {
+        "\/v1\/zip\/{path}": {
+            "get": {
+                "operationId": "v1.zip",
+                "description": "One idgames zip by its full path. Most zips hold one WAD with the zip's name: that is the\nprimary WAD (`is_primary: true`). Otherwise the primary is the only WAD, or the one with\nclearly the most maps, or there is none. Zips with no WAD (`kind` \"pk3\" or \"other\") are\nincluded but not analysed.\n\n`download_url` is null when the file is not on this server (`available: false`).",
+                "summary": "Get a zip",
+                "tags": [
+                    "Zips"
+                ],
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "path",
+                        "required": true,
+                        "description": "Full idgames path of the zip. The `.zip` extension is optional.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "doom2\/megawads\/scythe.zip"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ZipResource`",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/ZipResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No zip at that path.",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "examples": [
+                                        {
+                                            "message": "No zip found at [doom2\/nope.zip]."
+                                        }
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "\/v1\/wad\/{path}": {
+            "get": {
+                "operationId": "v1.wad",
+                "description": "One WAD by its full path: the zip's path (without `.zip`) followed by the WAD's path\ninside the zip. Use the `path` or `api_url` from a zip response. `md5` and `sha1` are of\nthe .wad file itself. Demos are only present for WADs synced from DSDA.",
+                "summary": "Get a WAD",
+                "tags": [
+                    "WADs"
+                ],
+                "parameters": [
+                    {
+                        "name": "path",
+                        "in": "path",
+                        "required": true,
+                        "description": "Full path of the WAD: zip path without `.zip`, then the path inside the zip.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "doom2\/megawads\/scythe\/SCYTHE.WAD"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`WadResource`",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/WadResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No WAD at that path.",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "examples": [
+                                        {
+                                            "message": "No WAD found at [doom2\/nope\/NOPE.WAD]."
+                                        }
+                                    ],
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "DemoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "DSDA's demo ID."
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "DSDA category, e.g. \"UV Max\"."
+                    },
+                    "player": {
+                        "type": "string"
+                    },
+                    "engine": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "time": {
+                        "type": "string",
+                        "description": "Run time as shown on DSDA, e.g. \"1:23.45\"."
+                    },
+                    "lmp_file": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lmp_url_zip": {
+                        "type": "string",
+                        "description": "DSDA link to the zipped .lmp."
+                    },
+                    "lmp_text_file": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "youtube_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "youtube_link": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "comment": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "skill_number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "mode_number": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "respawn": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "fast": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "nomonsters": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "number_of_players": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tics": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "seconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "category",
+                    "player",
+                    "engine",
+                    "note",
+                    "time",
+                    "lmp_file",
+                    "lmp_url_zip",
+                    "lmp_text_file",
+                    "youtube_id",
+                    "youtube_link",
+                    "comment",
+                    "version",
+                    "skill_number",
+                    "mode_number",
+                    "respawn",
+                    "fast",
+                    "nomonsters",
+                    "number_of_players",
+                    "tics",
+                    "seconds"
+                ],
+                "title": "DemoResource"
+            },
+            "MapResource": {
+                "type": "object",
+                "properties": {
+                    "internal_name": {
+                        "type": "string",
+                        "description": "Lump name, e.g. \"MAP01\" or \"E1M1\"."
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "In-game title, when known."
+                    },
+                    "things": {
+                        "type": "integer"
+                    },
+                    "linedefs": {
+                        "type": "integer"
+                    },
+                    "sidedefs": {
+                        "type": "integer"
+                    },
+                    "vertexes": {
+                        "type": "integer"
+                    },
+                    "sectors": {
+                        "type": "integer"
+                    },
+                    "image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Rendered overview of the map, when one has been generated."
+                    },
+                    "demos": {
+                        "type": "array",
+                        "description": "DSDA demos for this map. Only on the WAD endpoint.",
+                        "items": {
+                            "$ref": "#\/components\/schemas\/DemoResource"
+                        }
+                    }
+                },
+                "required": [
+                    "internal_name",
+                    "name",
+                    "things",
+                    "linedefs",
+                    "sidedefs",
+                    "vertexes",
+                    "sectors",
+                    "image_url"
+                ],
+                "title": "MapResource"
+            },
+            "WadResource": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "Full path: zip path without \".zip\", then the path inside the zip. The WAD's identifier."
+                    },
+                    "zip": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Path of the zip this WAD came from. Only on the WAD endpoint."
+                    },
+                    "filename": {
+                        "type": "string"
+                    },
+                    "path_in_zip": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_primary": {
+                        "type": "boolean",
+                        "description": "Whether this is its zip's main WAD."
+                    },
+                    "size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "WAD size in bytes."
+                    },
+                    "md5": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "MD5 of the .wad file."
+                    },
+                    "sha1": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "SHA-1 of the .wad file."
+                    },
+                    "iwad": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "complevel": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Doom compatibility level, when detected."
+                    },
+                    "maps_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "available": {
+                        "type": "boolean",
+                        "description": "Whether the extracted .wad is on this server right now."
+                    },
+                    "download_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Direct download, null when not available."
+                    },
+                    "api_url": {
+                        "type": "string"
+                    },
+                    "maps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#\/components\/schemas\/MapResource"
+                        }
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "path",
+                    "filename",
+                    "path_in_zip",
+                    "is_primary",
+                    "size",
+                    "md5",
+                    "sha1",
+                    "iwad",
+                    "complevel",
+                    "maps_count",
+                    "available",
+                    "download_url",
+                    "api_url",
+                    "updated_at"
+                ],
+                "title": "WadResource"
+            },
+            "ZipResource": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "Full idgames path, e.g. \"doom2\/megawads\/scythe.zip\". The zip's identifier."
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Lowercase name without extension, e.g. \"scythe\". Not unique across directories."
+                    },
+                    "filename": {
+                        "type": "string"
+                    },
+                    "directory": {
+                        "type": "string",
+                        "description": "Idgames directory, e.g. \"doom2\/megawads\"."
+                    },
+                    "iwad": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "IWAD the upload targets, from its idgames directory (\"doom\", \"doom2\", ...)."
+                    },
+                    "kind": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\"wad\" if it contains WADs, \"pk3\" for pk3\/pk7 packages, \"other\" otherwise. Only \"wad\" zips are analysed.",
+                        "enum": [
+                            "wad",
+                            "pk3",
+                            "other",
+                            null
+                        ]
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "From the idgames text file."
+                    },
+                    "author": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "release_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "size": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Zip size in bytes."
+                    },
+                    "md5": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "MD5 of the .zip file."
+                    },
+                    "sha1": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "SHA-1 of the .zip file."
+                    },
+                    "available": {
+                        "type": "boolean",
+                        "description": "Whether the zip is on this server right now."
+                    },
+                    "download_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Direct download, null when not available."
+                    },
+                    "api_url": {
+                        "type": "string",
+                        "description": "This resource's own API URL."
+                    },
+                    "wad_count": {
+                        "type": "integer"
+                    },
+                    "wads": {
+                        "type": "array",
+                        "description": "The WADs inside, each with its maps (but not demos).",
+                        "items": {
+                            "$ref": "#\/components\/schemas\/WadResource"
+                        }
+                    },
+                    "contents": {
+                        "type": "array",
+                        "description": "Every file in the zip, with its uncompressed size in bytes.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "path": {
+                                    "type": "string"
+                                },
+                                "size": {
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "path",
+                                "size"
+                            ]
+                        }
+                    },
+                    "textfile_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Name of the idgames .txt file inside the zip."
+                    },
+                    "textfile": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Every field parsed from the idgames text file, keyed by field name.",
+                        "additionalProperties": {}
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "path",
+                    "name",
+                    "filename",
+                    "directory",
+                    "iwad",
+                    "kind",
+                    "title",
+                    "author",
+                    "release_date",
+                    "description",
+                    "size",
+                    "md5",
+                    "sha1",
+                    "available",
+                    "download_url",
+                    "api_url",
+                    "wad_count",
+                    "contents",
+                    "textfile_name",
+                    "textfile",
+                    "updated_at"
+                ],
+                "title": "ZipResource"
+            }
+        }
+    }
+}

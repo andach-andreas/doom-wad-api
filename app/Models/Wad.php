@@ -73,6 +73,72 @@ class Wad extends Model
         return $this->hasMany(Map::class);
     }
 
+    public function zip()
+    {
+        return $this->belongsTo(Zip::class);
+    }
+
+    protected function casts(): array
+    {
+        return ['is_primary' => 'boolean'];
+    }
+
+    /**
+     * Find by full path: the zip's path plus the WAD's path inside it,
+     * e.g. "doom2/megawads/scythe/SCYTHE.WAD".
+     */
+    public static function findByPath(string $path): ?self
+    {
+        $path = trim(str_replace('\\', '/', $path), '/');
+        [$folder] = Idgames::extractionSource($path) ?? [null];
+
+        if ($folder !== null && strlen($path) > strlen($folder) + 1) {
+            $zip = Zip::where('path', $folder)->first();
+            $wad = $zip?->wads()->where('path_in_zip', substr($path, strlen($folder) + 1))->first();
+
+            if ($wad) {
+                return $wad;
+            }
+        }
+
+        // Rows analysed before zips were tracked.
+        return static::whereNull('zip_id')
+            ->where('idgames_path', dirname($path))
+            ->where('filename_with_extension', strtolower(basename($path)))
+            ->first();
+    }
+
+    /** Full path, e.g. "doom2/megawads/scythe/SCYTHE.WAD". */
+    public function fullPath(): string
+    {
+        if ($this->zip_id && $this->path_in_zip && $this->zip) {
+            return $this->zip->path . '/' . $this->path_in_zip;
+        }
+
+        return $this->wadFile() ?? $this->relative_path;
+    }
+
+    /** Plain HTTP download link for the .wad, or null if it isn't on the server. */
+    public function downloadUrl(): ?string
+    {
+        $file = $this->wadFile();
+
+        return $file ? route('download.wad', ['path' => $file]) : null;
+    }
+
+    /** Plain HTTP download link for the source zip, or null if it isn't on the server. */
+    public function zipDownloadUrl(): ?string
+    {
+        $file = $this->zipFile();
+
+        return $file ? route('download.zip', ['path' => $file]) : null;
+    }
+
+    public function apiUrl(): string
+    {
+        return route('api.v1.wad', ['path' => $this->fullPath()]);
+    }
+
     /** @var array{wad: ?string, zip: ?string, zipName: ?string}|null per-request cache of file lookups */
     private ?array $files = null;
 
@@ -130,6 +196,18 @@ class Wad extends Model
             return $this->files;
         }
 
+        // Analysed with zip tracking: exact paths are known.
+        if ($this->zip_id && $this->path_in_zip && $this->zip) {
+            $wadPath = $this->zip->extractedPath() . '/' . $this->path_in_zip;
+
+            return $this->files = [
+                'wad' => Storage::disk('wads')->exists($wadPath) ? $wadPath : null,
+                'zip' => $this->zip->isOnServer() ? $this->zip->zipPath() : null,
+                'zipName' => $this->zip->zipPath(),
+            ];
+        }
+
+        // Older rows: work it out from idgames_path.
         $dir = trim((string) $this->idgames_path, '/');
         $name = (string) $this->filename_with_extension;
         $wad = null;

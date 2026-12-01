@@ -4,13 +4,17 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () { return view('home'); })->name('home');
 
-Route::get('/docs/map', function () { return view('docs.map'); })->name('docs.map');
-Route::get('/docs/wad', function () { return view('docs.wad'); })->name('docs.wad');
+// Human-readable API guide with an in-browser tester. The generated OpenAPI reference
+// is served by Scramble at /docs/api (UI) and /docs/api.json (spec).
+Route::get('/endpoints', [\App\Http\Controllers\ApiDocsController::class, 'index'])->name('endpoints');
+Route::get('/endpoints/{slug}', [\App\Http\Controllers\ApiDocsController::class, 'show'])->name('endpoints.show');
+
+// Plain downloads mirroring the idgames layout, e.g. /download/zips/doom2/megawads/scythe.zip
+Route::get('/download/zips/{path}', [\App\Http\Controllers\DownloadController::class, 'zip'])->where('path', '.+')->name('download.zip');
+Route::get('/download/wads/{path}', [\App\Http\Controllers\DownloadController::class, 'wad'])->where('path', '.+')->name('download.wad');
 
 Route::get('/wad', [\App\Http\Controllers\WadController::class, 'index'])->name('wad.index');
 Route::get('/wad/{id}', [\App\Http\Controllers\WadController::class, 'show'])->name('wad.show');
-Route::get('/wad/{id}/download/wad', [\App\Http\Controllers\WadController::class, 'downloadWad'])->name('wad.download.wad');
-Route::get('/wad/{id}/download/zip', [\App\Http\Controllers\WadController::class, 'downloadZip'])->name('wad.download.zip');
 Route::get('/wad/{id}/update-demos', [\App\Http\Controllers\WadController::class, 'updateDemos'])->name('wad.update-demos');
 
 Route::prefix('admin/commands')->name('admin.commands.')->group(function () {

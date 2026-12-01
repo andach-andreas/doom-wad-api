@@ -17,8 +17,10 @@ class WadFactory extends Factory
     public function definition(): array
     {
         return [
-            'filename' => $this->faker->unique()->word(),
-            'filename_with_extension' => $this->faker->unique()->word() . '.wad',
+            'foldername' => $name = $this->faker->unique()->word(),
+            'filename' => $name,
+            'filename_with_extension' => $name . '.wad',
+            'idgames_path' => 'doom2/a-c',
             'complevel' => $this->faker->numberBetween(1, 21),
             'maps_count' => $this->faker->numberBetween(1, 50),
             'linedefs_count' => $this->faker->numberBetween(100, 5000),

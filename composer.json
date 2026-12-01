@@ -9,6 +9,7 @@
         "php": "^8.3",
         "andach/laravel-view-components": "^2.0",
         "andach/php-doom-wad-analysis": "dev-main",
+        "dedoc/scramble": "^0.13.55",
         "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
