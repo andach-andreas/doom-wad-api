@@ -63,14 +63,71 @@ class Zip extends Model
     }
 
     /**
-     * Find by full idgames path, with or without ".zip":
-     * "doom2/megawads/scythe.zip" or "doom2/megawads/scythe".
+     * Resolve what an API caller typed: a full path ("doom2/megawads/scythe", ".zip"
+     * optional) or a bare name ("scythe"). Returns [zip, candidates]:
+     *   - [Zip, ...] when it identifies one zip. Several byte-identical copies in
+     *     different folders count as one; the preferred copy is returned.
+     *   - [null, empty] when nothing matches.
+     *   - [null, candidates] when the name matches several different zips.
+     *
+     * @return array{0: ?self, 1: \Illuminate\Support\Collection<int, self>}
      */
-    public static function findByPath(string $path): ?self
+    public static function lookup(string $input, bool $withWadsOnly = false): array
     {
-        $path = preg_replace('/\.zip$/i', '', trim(str_replace('\\', '/', $path), '/'));
+        $input = preg_replace('/\.zip$/i', '', trim(str_replace('\\', '/', $input), '/'));
 
-        return static::where('path', $path)->first();
+        $query = str_contains($input, '/')
+            ? static::where('path', $input)
+            : static::where('name', strtolower($input));
+
+        if ($withWadsOnly) {
+            $query->where('kind', self::KIND_WAD);
+        }
+
+        $zips = $query->orderBy('path')->get();
+
+        if ($zips->count() === 1) {
+            return [$zips->first(), collect()];
+        }
+
+        if ($zips->isNotEmpty() && $zips->every(fn (self $zip) => $zip->md5 !== null && $zip->md5 === $zips->first()->md5)) {
+            return [static::preferredCopy($zips), collect()];
+        }
+
+        return [null, $zips];
+    }
+
+    /** Of several identical copies: one on this server first, then the shortest (most canonical) path. */
+    private static function preferredCopy($zips): self
+    {
+        return $zips->sortBy(fn (self $zip) => [$zip->isOnServer() ? 0 : 1, strlen($zip->path), $zip->path])->first();
+    }
+
+    /** Other folders holding a byte-identical copy of this zip. */
+    public function identicalCopies()
+    {
+        if ($this->md5 === null) {
+            return collect();
+        }
+
+        return static::where('md5', $this->md5)->whereKeyNot($this->getKey())->orderBy('path')->get();
+    }
+
+    /**
+     * The WAD a bare name should mean, only when it is obvious: "name.wad"
+     * (in any folder of the zip, if exactly one), else the zip's only WAD.
+     */
+    public function mainWad(): ?Wad
+    {
+        $wads = $this->relationLoaded('wads') ? $this->wads : $this->wads()->get();
+
+        $named = $wads->filter(fn (Wad $wad) => strtolower(basename((string) $wad->path_in_zip)) === "{$this->name}.wad");
+
+        if ($named->count() === 1) {
+            return $named->first();
+        }
+
+        return $wads->count() === 1 ? $wads->first() : null;
     }
 
     public function downloadUrl(): string
@@ -80,7 +137,13 @@ class Zip extends Model
 
     public function apiUrl(): string
     {
-        return route('api.v1.zip', ['path' => $this->zipPath()]);
+        return route('api.v1.zip', ['zip' => $this->zipPath()]);
+    }
+
+    /** WAD endpoint URL that resolves to this zip's main WAD. */
+    public function wadApiUrl(): string
+    {
+        return route('api.v1.wad', ['wad' => $this->path]);
     }
 
     public static function kindFor(array $contents): string

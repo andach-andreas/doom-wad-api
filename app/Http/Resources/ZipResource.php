@@ -15,6 +15,11 @@ class ZipResource extends JsonResource
         return [
             /** Full idgames path, e.g. "doom2/megawads/scythe.zip". The zip's identifier. */
             'path' => $this->zipPath(),
+            /**
+             * Other idgames paths holding a byte-identical copy of this zip (same MD5). Usually empty.
+             * @var list<string>
+             */
+            'also_at' => $this->identicalCopies()->map(fn ($copy) => $copy->zipPath())->values()->all(),
             /** Lowercase name without extension, e.g. "scythe". Not unique across directories. */
             'name' => $this->name,
             'filename' => $this->filename,

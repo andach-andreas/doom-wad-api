@@ -19,7 +19,10 @@ class WadResource extends JsonResource
             'zip' => $this->whenLoaded('zip', fn () => $this->zip?->zipPath()),
             'filename' => $this->path_in_zip ? basename($this->path_in_zip) : $this->filename_with_extension,
             'path_in_zip' => $this->path_in_zip,
-            /** Whether this is its zip's main WAD. */
+            /**
+             * Whether analysis picked this as its zip's primary WAD: the one named after the zip, else its only
+             * WAD, else the one with clearly the most maps. Requesting a WAD by bare name uses only the first two rules.
+             */
             'is_primary' => (bool) $this->is_primary,
             /** WAD size in bytes. */
             'size' => $this->size,

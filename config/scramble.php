@@ -53,7 +53,7 @@ return [
         /*
          * Description rendered on the home page of the API documentation (`/docs/api`).
          */
-        'description' => 'Read-only API for idgames zips and the WADs inside them. Everything is addressed by its full idgames path. Files download from plain URLs: `/download/zips/{zip path}` and `/download/wads/{wad path}`. Human-readable guide: [/endpoints](/endpoints). Machine-readable spec: [/docs/api.json](/docs/api.json).',
+        'description' => 'Read-only API for idgames zips and the WADs inside them. Look things up by bare name (`scythe`) or full idgames path (`doom2/megawads/scythe`). A name shared by several different zips returns `300 Multiple Choices` listing the full paths to choose from; store full paths, which are never ambiguous. Files download from plain URLs: `/download/zips/{zip path}` and `/download/wads/{wad path}`. Human-readable guide: [/endpoints](/endpoints). Machine-readable spec: [/docs/api.json](/docs/api.json).',
     ],
 
     'ui' => [

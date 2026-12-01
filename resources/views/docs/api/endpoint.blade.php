@@ -16,7 +16,7 @@
 
             {{-- Descriptions are trusted HTML from App\Support\ApiDocs. --}}
             @foreach ($endpoint['description'] as $paragraph)
-                <p class="mt-4">{!! $paragraph !!}</p>
+                <div class="mt-4">{!! $paragraph !!}</div>
             @endforeach
         </x-slot:body>
     </x-andach-card>

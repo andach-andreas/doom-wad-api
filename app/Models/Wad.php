@@ -136,7 +136,7 @@ class Wad extends Model
 
     public function apiUrl(): string
     {
-        return route('api.v1.wad', ['path' => $this->fullPath()]);
+        return route('api.v1.wad', ['wad' => $this->fullPath()]);
     }
 
     /** @var array{wad: ?string, zip: ?string, zipName: ?string}|null per-request cache of file lookups */

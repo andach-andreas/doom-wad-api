@@ -12,10 +12,10 @@ class OpenApiSpecTest extends TestCase
         $spec = $this->getJson('/docs/api.json')->assertOk()->json();
 
         $this->assertStringStartsWith('3.1', $spec['openapi']);
-        $this->assertSame(['/v1/zip/{path}', '/v1/wad/{path}'], array_keys($spec['paths']));
+        $this->assertSame(['/v1/zip/{zip}', '/v1/wad/{wad}'], array_keys($spec['paths']));
 
         foreach ($spec['paths'] as $path => $operations) {
-            $this->assertSame(['200', '404'], array_map('strval', array_keys($operations['get']['responses'])), $path);
+            $this->assertSame(['200', '300', '404'], array_map('strval', array_keys($operations['get']['responses'])), $path);
         }
 
         foreach (['ZipResource', 'WadResource', 'MapResource', 'DemoResource'] as $schema) {

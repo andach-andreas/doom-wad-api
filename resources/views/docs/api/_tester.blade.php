@@ -79,7 +79,7 @@
 
         function setStatus(text, ok) {
             statusEl.textContent = text;
-            statusEl.className = 'text-sm font-semibold ' + (ok === null ? '' : ok ? 'text-green-700' : 'text-red-700');
+            statusEl.className = 'text-sm font-semibold ' + (ok === null ? '' : ok === 'choices' ? 'text-amber-600' : ok ? 'text-green-700' : 'text-red-700');
         }
 
         function show(text) {
@@ -98,7 +98,8 @@
             try {
                 const res = await fetch(url, { headers: { Accept: 'application/json' } });
                 const body = await res.text();
-                setStatus(res.status + ' ' + res.statusText + ' · ' + Math.round(performance.now() - started) + ' ms', res.ok);
+                // 300 means "ambiguous, pick a candidate": not an error.
+                setStatus(res.status + ' ' + res.statusText + ' · ' + Math.round(performance.now() - started) + ' ms', res.status === 300 ? 'choices' : res.ok);
                 show(pretty(body) || '(empty response)');
             } catch (e) {
                 setStatus('Request failed: ' + e.message, false);
